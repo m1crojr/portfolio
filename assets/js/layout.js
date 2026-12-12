@@ -22,15 +22,11 @@
       </div></div></div>`;
   }
 
-  /* the small avatar: the sketch, else the headshot, else the initials */
+  /* the logo mark: the first letter of the name, as in favicon.svg */
   function avatar() {
-    const p = S.person;
-    const src = [p.avatar, p.headshot].find(isSet) || null;
-    const initials = p.name.split(" ").map((w) => w[0]).join("");
-    return src
-      ? `<span class="brand__av"><img src="${ROOT}${esc(src)}" alt="" width="36" height="36"></span>`
-      : `<span class="brand__av" aria-hidden="true">${esc(initials)}</span>`;
+    return `<span class="brand__av" aria-hidden="true">${esc(S.person.name[0])}</span>`;
   }
+
 
   const download = '<svg class="dl" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 

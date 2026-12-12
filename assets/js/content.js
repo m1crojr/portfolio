@@ -32,8 +32,6 @@ window.SITE = {
     headshotPlaceholder: "[PHOTO: professional headshot, square, at least 800 x 800 px]",
     // The hero's sketch portrait (README: "The sketch portrait"); null shows a placeholder
     sketch: "assets/img/sketch.webp",
-    // The round photo in the top bar, 96 x 96
-    avatar: "assets/img/avatar.webp",
     sketchPlaceholder: "[PHOTO: send a portrait to turn into the sketch]"
   },
 
