@@ -8,12 +8,22 @@ A static portfolio site for GitHub Pages: plain HTML, CSS and vanilla JavaScript
 - `index.html`, `writing.html`, `404.html` and `work/*.html` are thin shells: the head tags (title, description, share tags) plus empty sections the scripts fill in.
 - The scripts in `assets/js/`, in load order:
   - `content.js`: all copy and data
-  - `ui.js`: shared helpers (escaping, placeholders, icons)
+  - `ui.js`: shared helpers (escaping, placeholders, links)
   - `layout.js`: header and footer
   - `home.js`: home page sections
   - `pages.js`: case studies and the writing list
-  - `main.js`: mounts the page and runs the menu, the fade-ups and the form
-- Styles are all in `assets/css/style.css`. The look follows aanandmadhav.com, rebuilt from scratch: cream `#F5F1EA` ground, beige `#EFEAE0` cards, ink `#1A1816` text, rust `#A44224` for numbers and the last word of each heading, square black buttons. Type is Geist (body and headings), Geist Mono (labels) and Instrument Serif (article titles), self-hosted in `assets/fonts`. Placeholders show as blue dashed boxes so they are easy to spot.
+  - `main.js`: mounts the page and adds the Person schema
+- After them, the design kit's own modules in `assets/kit/` run on the finished page: the header and its Work menu, the phone menu, the hero's entrance, hover and press effects, and the word-highlight moment in the "That mix taught me..." section.
+
+## The design
+
+- Built with the design-taste-frontend skill. Its kit (tokens, grid, buttons, nav, footer, motion) is copied to `assets/kit/`; leave those files as they are. Page-specific styles are in `assets/css/site.css`.
+- Palette: a sky ground `#CBE4F2`, a deeper sky `#BCDCEE` for panels, near-black ink `#0A0A0A`, slate `#44606E` for labels, and magenta `#B0298F` for the main button and the key numbers. One dark band (Things I've built) breaks up the page.
+- Type: Figtree, one variable font, self-hosted in `assets/fonts/`.
+- Charts: each case study draws its before-and-after numbers as bars from `compare` in content.js, so updating a number updates its bar.
+- Icons: the real marks of the tools (Simple Icons, plus two Lucide line icons) are in `assets/icons/`; credits are in `assets/icons/icons-credits.json`. Canva, ChatGPT and SenseHQ have no mark there and show their first letter on a dark tile.
+- The hero is a type-only statement because there is no photograph yet. Once the headshot is in, the About frame shows it.
+- Placeholders show with a red dashed outline so they are easy to spot.
 
 ## Updating content.js
 
@@ -62,7 +72,7 @@ Analytics: each page has a commented-out GA4 block in its `<head>`. To turn it o
 
 | Where | Placeholder | Field in content.js |
 |---|---|---|
-| Hero, About | `[PHOTO: professional headshot ...]` | `person.headshot` |
+| About | `[PHOTO: professional headshot ...]` | `person.headshot` |
 | Contact, footer | `[PERSONAL EMAIL]`, `[EMAIL]` | `person.email` |
 | Contact, footer | `[LINKEDIN URL]`, `[LINKEDIN]` | `person.linkedin` |
 | Experience, Education | `[UNIVERSITY]`, `[YEAR]` for the BJMC | `experience.education` |

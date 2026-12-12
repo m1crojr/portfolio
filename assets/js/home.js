@@ -1,277 +1,287 @@
-/* Home page sections. */
+/* Home page sections, built from content.js in the kit's markup. Each function returns the inner HTML
+   of one <section data-render="..."> in index.html. */
 (function () {
   "use strict";
 
-  const { S, ROOT, esc, t, isSet, visible, caseUrl, icon, heading, extLink, intLink, mailto } = window.UI;
+  const { S, esc, t, isSet, visible, caseUrl, extLink, arrow, resume } = window.UI;
 
-  function secHead(title, meta, id) {
-    return `
-      <div class="sec-head reveal">
-        <h2${id ? ` id="${id}"` : ""}>${heading(title)}</h2>
-        ${meta ? `<p class="sec-head__meta">${meta}</p>` : ""}
-      </div>`;
-  }
+  /* Real marks from Simple Icons (assets/icons); a tool without a mark shows its name alone. */
+  const TOOL_ICONS = {
+    "Google Search Console": "googlesearchconsole", "Google Analytics 4": "googleanalytics", Webflow: "webflow",
+    Wix: "wix", HubSpot: "hubspot", Hootsuite: "hootsuite", "Meta Ads Manager": "meta", "Google Workspace": "google",
+    n8n: "n8n", "Google Apps Script": "googleappsscript", Claude: "claude", "Claude Code": "claude"
+  };
 
+  const head = (id, title, line) =>
+    `<div class="section-head"><h2 id="${id}">${esc(title)}</h2>${line ? `<p>${line}</p>` : ""}</div>`;
+
+  /* ---------- Hero ---------- */
   function hero() {
     const h = S.hero;
-    const p = S.person;
-    const words = esc(h.headline).replace(/trusted\.$/, '<span class="accent">trusted.</span>');
-    const photo = p.headshot
-      ? `<div class="portrait__frame"><img src="${ROOT}${esc(p.headshot)}" alt="Portrait of ${esc(p.name)}" width="800" height="800" fetchpriority="high"></div>`
-      : `<div class="portrait__frame ph-box">${esc(p.headshotPlaceholder)}</div>`;
-    return `
-      <div class="wrap">
-        <div data-enter>
-          <p class="hero__eyebrow mono">${esc(h.eyebrow)}</p>
-          <h1>${words}</h1>
-          <p class="hero__sub">${esc(h.subline)}</p>
-          <div class="btn-row">
-            <a class="btn btn--primary" href="#work">${esc(h.primary)} ${icon.arrow}</a>
-            <a class="link" href="${ROOT}${S.settings.resume}">${esc(h.secondary)} ${icon.out}</a>
-          </div>
-          <p class="hero__note"><span class="dot" aria-hidden="true"></span>${esc(h.note)}</p>
-        </div>
-        <div class="portrait" data-enter>${photo}</div>
-      </div>`;
-  }
-
-  function proof() {
-    const tiles = S.proof.stats
-      .map((s) => `<li class="stat"><span class="stat__num">${esc(s.value)}</span><span class="stat__label">${esc(s.label)}</span></li>`)
+    const facts = S.proof.stats
+      .map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`)
       .join("");
-    return `
-      <div class="wrap reveal">
-        <h2 class="visually-hidden" id="proof-title">Results in numbers</h2>
-        <ul class="stats" role="list">${tiles}</ul>
-        <p class="footnote">${esc(S.proof.footnote)}</p>
-      </div>`;
+    return `<div class="wrap"><div class="hero-text hero__in">
+      <div>
+        <p class="hero__eyebrow t-label">${esc(h.eyebrow)}</p>
+        <h1 id="hero-h">${esc(h.headline)}</h1>
+        <p class="hero__lead">${esc(h.subline)}</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="${resume}">${esc(h.secondary)}${arrow}</a>
+          <a class="btn btn--secondary" href="#work">${esc(h.primary)}</a>
+        </div>
+        <p class="hero__note t-small"><span class="dot" aria-hidden="true"></span>${esc(h.note)}</p>
+      </div>
+      <div class="hero__proof">
+        <dl class="hero__facts proof">${facts}</dl>
+        <p class="proof__note t-small muted">${esc(S.proof.footnote)}</p>
+      </div>
+    </div></div>`;
   }
 
-  /* "5.8M impressions in 2026" -> big "5.8M", small "impressions in 2026" */
-  function headlineParts(text) {
-    const m = text.match(/^([+]?[\d.,]+[A-Za-z%+]*)\s+(.*)$/);
-    return m ? { big: m[1], small: m[2] } : { big: "", small: text };
+  /* ---------- Selected work ---------- */
+  const pct = (v, max) => `${Math.max(4, Math.round((v / max) * 100))}%`;
+
+  function bars(cmp) {
+    const max = Math.max(cmp.before.value, cmp.after.value);
+    const row = (p, now) =>
+      `<div class="viz__row${now ? " is-now" : ""}"><span class="viz__yr">${esc(p.year)}</span><span class="viz__track"><span class="viz__bar" style="--w:${pct(p.value, max)}"></span></span><span class="viz__val">${esc(p.text)}</span></div>`;
+    return `<div class="viz__group"><p class="viz__label">${esc(cmp.label)}</p>${row(cmp.before, false)}${row(cmp.after, true)}</div>`;
   }
 
-  function featureCard(c) {
-    const h = headlineParts(c.headline);
-    return `
-      <article class="fcard reveal">
-        <div class="fcard__top"><h3>${esc(c.title)}</h3><span class="mono">${esc(c.facts[2].value)}</span></div>
-        <div class="fcard__stat"><span class="fcard__num">${esc(h.big)}</span><span class="fcard__what">${t(h.small)}</span></div>
-        <p class="fcard__text">${esc(c.card)}</p>
-        <a class="link" href="${caseUrl(c)}">Read the case study ${icon.out}</a>
-      </article>`;
+  const barsAlt = (cmp) => `${cmp.label}: ${cmp.before.text} in ${cmp.before.year}, ${cmp.after.text} in ${cmp.after.year}`;
+
+  function shots(c) {
+    return `<div class="viz viz--shots">${c.screenshots
+      .map((s) => (s.src
+        ? `<div class="shot"><img src="${esc(s.src)}" alt="${esc(s.alt)}" loading="lazy"></div>`
+        : `<div class="shot shot--empty">${t(s.placeholder)}</div>`))
+      .join("")}</div>`;
   }
 
-  function caseRow(c) {
-    const h = headlineParts(c.headline);
-    const num = h.big
-      ? `<span class="row__num">${esc(h.big)}</span><span class="row__what">${t(h.small)}</span>`
-      : `<span class="row__num row__num--text">${t(h.small)}</span><span class="row__what">${esc(c.card)}</span>`;
-    return `
-      <li class="row">
-        <h3><a href="${caseUrl(c)}">${esc(c.title)}</a></h3>
-        ${num}
-        <svg class="row__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" stroke="currentColor" stroke-width="1.4"/></svg>
-      </li>`;
+  function visual(c, wide) {
+    if (c.compare && c.compare.length) {
+      const list = c.compare.slice(0, wide ? 2 : 1);
+      return `<div class="viz" role="img" aria-label="${esc(list.map(barsAlt).join(". "))}">${list.map(bars).join("")}</div>`;
+    }
+    if (c.screenshots) return shots(c);
+    const figs = c.stats.slice(1);
+    return `<div class="viz viz--figs" role="img" aria-label="${esc(figs.map((s) => `${s.value} ${s.label}`).join(". "))}">${figs
+      .map((s) => `<div class="viz__fig"><span class="viz__num">${esc(s.value)}</span><span class="viz__cap">${esc(s.label)}</span></div>`)
+      .join("")}</div>`;
   }
 
+  function caseCard(c, span, wide) {
+    const lead = c.stats.length
+      ? `<p class="case__num"><span class="t-stat">${esc(c.stats[0].value)}</span><span class="case__cap">${esc(c.stats[0].label)}</span></p>`
+      : `<p class="case__num"><span class="case__cap">${esc(c.headline)}</span></p>`;
+    return `<a class="card card--open case span-${span}" href="${caseUrl(c)}">
+      <h3>${esc(c.title)}</h3>
+      ${lead}
+      <p>${esc(c.card)}</p>
+      <span class="link">Read the case study</span>
+      <div class="panel">${visual(c, wide)}</div>
+    </a>`;
+  }
+
+  /* the two lead case studies, then the other three in a section of their own */
   function work() {
-    const [a, b, ...rest] = S.caseStudies;
-    return `
-      <div class="wrap">
-        ${secHead(S.work.title, esc(S.work.intro), "work-title")}
-        <div class="feature-cards">${featureCard(a)}${featureCard(b)}</div>
-        <ul class="rows reveal" role="list">${rest.map(caseRow).join("")}</ul>
-      </div>`;
+    return `<div class="wrap">
+      ${head("work-h", S.work.title, esc(S.work.intro))}
+      <div class="grid fill">${S.caseStudies.slice(0, 2).map((c) => caseCard(c, 6, true)).join("")}</div>
+    </div>`;
+  }
+
+  function moreWork() {
+    return `<div class="wrap">
+      ${head("more-work-h", S.work.moreTitle)}
+      <div class="grid fill">${S.caseStudies.slice(2).map((c) => caseCard(c, 4, false)).join("")}</div>
+    </div>`;
+  }
+
+  /* ---------- What I do, and the tools ---------- */
+  /* a tool with no mark shows its own first letter on an ink tile, never a drawn logo */
+  function tool(name) {
+    const f = TOOL_ICONS[name];
+    const mark = f
+      ? `<img class="tool__ic" src="assets/icons/${f}.svg" alt="" width="32" height="32" loading="lazy">`
+      : `<span class="tool__ic tool__ic--text" aria-hidden="true">${esc(name[0])}</span>`;
+    return `<li class="wall__tool">${mark}<span>${esc(name)}</span></li>`;
   }
 
   function services() {
-    const blocks = S.services.blocks
-      .map((b) => `<li class="service"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></li>`)
+    const sv = S.services;
+    const blocks = sv.blocks
+      .map((b) => `<div class="span-6 service"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div>`)
       .join("");
-    const tags = S.services.skills.map((s) => `<li class="tag">${esc(s)}</li>`).join("");
-    return `
-      <div class="wrap">
-        ${secHead(S.services.title, "")}
-        <ul class="services reveal" role="list">${blocks}</ul>
-        <h3 class="visually-hidden">Skills</h3>
-        <ul class="tags reveal" role="list">${tags}</ul>
-      </div>`;
-  }
-
-  function role(r) {
-    if (r.promoted) {
-      return `<li class="promoted"><span class="promoted__pill">${icon.rise}${esc(r.promoted)}</span></li>`;
-    }
-    const brands = r.brands ? `<p class="role__brands">${esc(r.brands)}</p>` : "";
-    return `
-      <li class="role reveal">
-        <div class="role__meta"><span class="role__dates">${esc(r.dates)}</span><span class="mono">${esc(r.place)}</span></div>
-        <div>
-          <h3>${esc(r.title)}</h3>
-          <p class="role__company">${esc(r.company)}</p>
-          ${brands}
-          <ul class="bullets">${r.points.map((p) => `<li>${t(p)}</li>`).join("")}</ul>
-        </div>
-      </li>`;
-  }
-
-  function experience() {
-    const E = S.experience;
-    return `
-      <div class="wrap">
-        ${secHead(E.title, "<strong>Promoted in two years</strong> from Content Writer to Content Lead")}
-        <ol class="timeline" role="list">${E.roles.map(role).join("")}</ol>
-        <div class="edu reveal"><h3>Education</h3><ul>${E.education.map((e) => `<li>${t(e)}</li>`).join("")}</ul></div>
-      </div>`;
-  }
-
-  function readAction(item) {
-    return item.url ? extLink(item.url, "Read the piece", "link post__link") : t(item.placeholder || "[ADD LINK]");
-  }
-
-  function postCard(item) {
-    return `
-      <li class="post reveal">
-        <p class="post__meta"><span class="mono">${esc(item.brand)}</span><span class="mono">${esc(item.topic)}</span></p>
-        <h3>${esc(item.title)}</h3>
-        <p class="post__foot">${readAction(item)}</p>
-      </li>`;
-  }
-
-  function featuredPosts() {
-    return S.writing.groups
-      .flatMap((g) => g.items.map((it) => Object.assign({ brand: g.brand }, it)))
-      .filter((it) => it.featured)
-      .slice(0, 8);
-  }
-
-  function writing() {
-    return `
-      <div class="wrap">
-        <div class="sec-head reveal">
-          <div><h2>${heading(S.writing.title)}</h2><p class="sec-head__meta">${esc(S.writing.intro)}</p></div>
-          ${intLink(`${ROOT}writing.html`, "See all writing")}
-        </div>
-        <ul class="writing-grid" role="list">${featuredPosts().map(postCard).join("")}</ul>
-      </div>`;
-  }
-
-  function flowDiagram(steps) {
-    const nodes = steps.map((x, i) => `<li class="flow__node${i === 1 ? " flow__node--hub" : ""}">${esc(x)}</li>`).join("");
-    return `<ol class="flow" role="list" aria-label="Workflow: ${esc(steps.join(", then "))}">${nodes}</ol>`;
-  }
-
-  function labFeature(b) {
-    return `
-      <article class="lab__feature reveal">
-        <div class="lab__visual">${flowDiagram(b.flow)}</div>
-        <h3>${esc(b.title)}</h3>
-        <p>${esc(b.text)}</p>
-      </article>`;
-  }
-
-  function labItem(b) {
-    const shot = b.image ? `<div class="lab__shot"><img src="${ROOT}${esc(b.image)}" alt="${esc(b.title)}" width="1280" height="720" loading="lazy"></div>` : "";
-    const action = b.url ? extLink(b.url, "Open the project") : b.placeholder ? t(b.placeholder) : "";
-    return `<li class="lab__item">${shot}<h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>${action}</li>`;
-  }
-
-  function built() {
-    const B = S.built;
-    const items = B.items.filter(visible);
-    const feature = items.find((b) => b.flow);
-    const others = items.filter((b) => b !== feature);
-    return `
-      <div class="wrap">
-        ${secHead(B.title, esc(B.intro))}
-        <div class="lab">
-          ${feature ? labFeature(feature) : ""}
-          <ul class="lab__list reveal" role="list">${others.map(labItem).join("")}</ul>
-        </div>
-      </div>`;
+    return `<div class="wrap">
+      ${head("services-h", sv.title, esc(sv.skills.join(" · ")))}
+      <div class="grid services">${blocks}</div>
+    </div>`;
   }
 
   function tools() {
-    const groups = S.tools.groups
-      .map((g) => `<li class="tools__group"><h3 class="mono">${esc(g.name)}</h3><ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></li>`)
+    const tg = S.tools.groups;
+    const groups = tg
+      .map((g) => `<div class="wall__group"><p class="wall__name">${esc(g.name)}</p><ul class="wall__list">${g.items.map(tool).join("")}</ul></div>`)
       .join("");
-    return `
-      <div class="wrap">
-        ${secHead(S.tools.title, "")}
-        <ul class="tools reveal" role="list">${groups}</ul>
-      </div>`;
+    const alt = tg.map((g) => `${g.name}: ${g.items.join(", ")}`).join(". ");
+    return `<div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="tools-h">${esc(S.tools.title)}</h2>
+        <a class="link" href="#work">See the case studies</a>
+      </div>
+      <div class="wall" role="img" aria-label="${esc(alt)}">${groups}</div>
+    </div>`;
+  }
+
+  /* ---------- Experience ---------- */
+  const figPanel = (figs) =>
+    `<div class="panel role__panel"><div class="viz viz--figs viz--grid" role="img" aria-label="${esc(figs.map((f) => `${f.value} ${f.label}`).join(". "))}">${figs
+      .map((f) => `<div class="viz__fig"><span class="viz__num">${esc(f.value)}</span><span class="viz__cap">${esc(f.label)}</span></div>`)
+      .join("")}</div></div>`;
+
+  function role(r) {
+    return `<article class="role grid">
+      <div class="span-6 role__meta">
+        <h3>${esc(r.title)}</h3>
+        <p>${esc(r.company)}</p>
+        <p class="t-small muted">${esc(r.dates)} · ${esc(r.place)}</p>
+        ${r.brands ? `<p class="role__brands">${esc(r.brands)}</p>` : ""}
+        ${r.figures ? figPanel(r.figures) : ""}
+      </div>
+      <ul class="span-6 start-7 bullets">${r.points.map((p) => `<li>${t(p)}</li>`).join("")}</ul>
+    </article>`;
+  }
+
+  function experience() {
+    const ex = S.experience;
+    const [lead, promo, writer] = ex.roles;
+    return `<div class="wrap">
+      <div class="group">
+        ${head("experience-h", ex.title)}
+        ${role(lead)}
+      </div>
+      <div class="group">
+        <p class="promoted t-label">${esc(promo.promoted)}</p>
+        ${role(writer)}
+        <div class="role grid role--edu">
+          <div class="span-6 role__meta"><h3>Education</h3></div>
+          <ul class="span-6 start-7 bullets">${ex.education.map((e) => `<li>${t(e)}</li>`).join("")}</ul>
+        </div>
+        <a class="link role__more" href="${resume}">Download the full resume</a>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- Writing samples ---------- */
+  function writingItem(it, g) {
+    const meta = `<span class="wrow__meta t-label">${esc(g.brand)} · ${esc(it.topic)}</span>`;
+    if (!it.url) return `<li class="wrow">${meta}<span class="wrow__title">${esc(it.title)}</span>${t(it.placeholder || "[ADD LINK]")}</li>`;
+    return `<li class="wrow"><a href="${esc(it.url)}" target="_blank" rel="noopener">${meta}<span class="wrow__title">${esc(it.title)}</span></a></li>`;
+  }
+
+  function writing() {
+    const w = S.writing;
+    const items = w.groups.flatMap((g) => g.items.filter((i) => i.featured).map((i) => writingItem(i, g))).slice(0, 8);
+    return `<div class="wrap">
+      <div class="section-head section-head--split">
+        <div><h2 id="writing-h">${esc(w.title)}</h2><p>${esc(w.intro)}</p></div>
+        <a class="link" href="writing.html">See all writing</a>
+      </div>
+      <ul class="wlist">${items.join("")}</ul>
+    </div>`;
+  }
+
+  /* ---------- Things I've built ---------- */
+  /* the workflow as four still steps: real marks for the products, line glyphs for the two stages */
+  const FLOW_ICONS = {
+    "Google Drive": { src: "googledrive.svg", brand: true },
+    n8n: { src: "n8n.svg", brand: true },
+    "AI draft": { src: "ui-sparkles-white.svg" },
+    "Editor review": { src: "ui-user-check-white.svg" }
+  };
+
+  function flowStep(label) {
+    const ic = FLOW_ICONS[label];
+    const mark = !ic
+      ? `<span class="flow__ic flow__ic--text">${esc(label[0])}</span>`
+      : ic.brand
+        ? `<span class="flow__ic"><img src="assets/icons/${ic.src}" alt="" width="32" height="32" loading="lazy"></span>`
+        : `<span class="flow__ic flow__ic--glyph"><img src="assets/icons/${ic.src}" alt="" width="28" height="28" loading="lazy"></span>`;
+    return `<li class="flow__step">${mark}<span class="flow__label">${esc(label)}</span></li>`;
+  }
+
+  function flowChart(item) {
+    return `<ol class="flow" role="img" aria-label="${esc(item.text)}">${item.flow.map(flowStep).join("")}</ol>`;
+  }
+
+  function built() {
+    const b = S.built;
+    const items = b.items.filter(visible);
+    const flow = items.find((i) => i.flow);
+    const rows = items
+      .filter((i) => !i.flow)
+      .map((i) => {
+        const link = i.url ? extLink(i.url, "Open it") : t(i.placeholder || "");
+        return `<li><span class="rows__name">${esc(i.title)}</span><p>${esc(i.text)}</p><span class="rows__more">${link}</span></li>`;
+      })
+      .join("");
+    return `<div class="wrap">
+      ${head("built-h", b.title, esc(b.intro))}
+      <div class="grid grid--top fill">
+        <ul class="rows built__rows span-6">${rows}</ul>
+        <div class="span-6 start-7 built__flow">
+          <h3>${esc(flow.title)}</h3>
+          <p>${esc(flow.text)}</p>
+          <div class="panel">${flowChart(flow)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- The statement (word-highlight) and About ---------- */
+  const STRONG = "the same week";
+  function splitAbout() {
+    const p = S.about.paragraphs[1];
+    const cut = p.indexOf(". ") + 1;
+    return { statement: p.slice(0, cut), rest: p.slice(cut).trim() };
+  }
+
+  function statement() {
+    const s = esc(splitAbout().statement).replace(STRONG, `<strong>${STRONG}</strong>`);
+    return `<div class="wrap"><p class="mo-wh__text">${s}</p></div>`;
   }
 
   function about() {
-    const A = S.about;
+    const a = S.about;
+    const paras = [a.paragraphs[0], splitAbout().rest, ...a.paragraphs.slice(2)];
+    if (a.personal.show) paras.push(a.personal.text);
     const p = S.person;
-    const photo = p.headshot
-      ? `<div class="about__photo"><img src="${ROOT}${esc(p.headshot)}" alt="${esc(p.name)}" width="800" height="1000" loading="lazy"></div>`
-      : `<div class="about__photo ph-box">${esc(p.headshotPlaceholder)}</div>`;
-    const [first, ...rest] = A.paragraphs;
-    const personal = visible(A.personal) ? `<p>${t(A.personal.text)}</p>` : "";
-    return `
-      <div class="wrap">
-        ${secHead(A.title, "")}
-        <div class="about reveal">${photo}
-          <div class="about__text"><p class="about__lead">${esc(first)}</p>${rest.map((x) => `<p>${esc(x)}</p>`).join("")}${personal}</div>
-        </div>
-      </div>`;
+    const photo = isSet(p.headshot)
+      ? `<img class="frame__img" src="${esc(p.headshot)}" alt="${esc(p.name)}" loading="lazy" data-source="client" data-subject="portrait">`
+      : `<span class="frame__ph">${t(p.headshotPlaceholder)}</span>`;
+    return `<div class="wrap">
+      ${head("about-h", a.title)}
+      <div class="grid grid--top fill">
+        <div class="span-6 about__text">${paras.map((x) => `<p>${t(x)}</p>`).join("")}</div>
+        <div class="frame frame--photo frame--fill span-6 start-7 about__photo">${photo}</div>
+      </div>
+    </div>`;
   }
 
+  /* ---------- Testimonials (hidden until SHOW_TESTIMONIALS is true) ---------- */
   function testimonials() {
-    const T = S.testimonials;
-    const quotes = T.items
-      .map((q) => `<figure class="quote"><blockquote>${t(q.quote)}</blockquote><figcaption>${t(q.name)}, ${t(q.title)}, ${t(q.company)}</figcaption></figure>`)
+    const items = S.testimonials.items
+      .map((q) => `<figure class="quote span-4"><blockquote>${t(q.quote)}</blockquote><figcaption>${t(q.name)}, ${t(q.title)}, ${t(q.company)}</figcaption></figure>`)
       .join("");
-    return `<div class="wrap">${secHead(T.title, "")}<div class="quotes reveal">${quotes}</div></div>`;
-  }
-
-  function contactForm(endpoint) {
-    return `
-      <form class="form" action="${esc(endpoint)}" method="POST" novalidate data-form>
-        <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
-        <div><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err"><p class="form__error" id="f-email-err" hidden>Write an email address with an @.</p></div>
-        <div><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
-        <div><button class="btn btn--primary" type="submit">Send message</button></div>
-        <p class="form__status" role="status" data-form-status></p>
-      </form>`;
-  }
-
-  function contactLinks() {
-    const p = S.person;
-    const li = isSet(p.linkedin) ? extLink(p.linkedin, "LinkedIn") : t(p.linkedin);
-    const phone = visible(p.phone) ? t(p.phone.value) : "";
-    return `<div class="contact__links">${li}${intLink(`${ROOT}${S.settings.resume}`, "Resume")}${phone}</div>`;
-  }
-
-  function contact() {
-    const C = S.contact;
-    const email = mailto();
-    const emailBtn = email
-      ? `<a class="btn btn--primary" href="${esc(email)}">Email me ${icon.arrow}</a>`
-      : `<span class="btn btn--primary" aria-disabled="true">Email me <span class="ph">[PERSONAL EMAIL]</span></span>`;
-    const [first, ...rest] = C.title.split(" ");
-    return `
-      <div class="wrap">
-        <div class="contact reveal">
-          <h2>${esc(first)}<br><span class="accent">${esc(rest.join(" "))}.</span></h2>
-          <div class="contact__body">
-            <p>${esc(C.line)}</p>
-            <div class="btn-row">${emailBtn}</div>
-            ${S.settings.formEndpoint ? contactForm(S.settings.formEndpoint) : ""}
-            ${contactLinks()}
-          </div>
-        </div>
-      </div>`;
+    return `<div class="wrap">${head("testimonials-h", S.testimonials.title)}<div class="grid">${items}</div></div>`;
   }
 
   Object.assign(window.UI, {
-    home: { hero, proof, work, services, experience, writing, built, tools, about, contact },
+    home: { hero, work, moreWork, services, tools, experience, writing, built, statement, about },
     testimonials,
-    readAction
+    writingItem,
+    bars
   });
 })();
