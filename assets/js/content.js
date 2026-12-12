@@ -12,7 +12,9 @@
 window.SITE = {
   settings: {
     SHOW_TESTIMONIALS: false,
-    formEndpoint: null, // e.g. "https://formspree.io/f/xxxx"; null shows only the email button
+    // The contact flow sends its answers to your Google Sheet through a Google Apps Script web app.
+    // Paste the web app's URL here (README: "Contact form to Google Sheets"). null: Send offers WhatsApp instead.
+    sheetEndpoint: null, // e.g. "https://script.google.com/macros/s/xxxx/exec"
     resume: "resume.pdf"
   },
 
@@ -23,30 +25,30 @@ window.SITE = {
     linkedin: "[LINKEDIN URL]",
     phone: { value: "[PHONE, OPTIONAL]", show: false },
     location: "Indore, India",
+    city: "Indore",
+    // Small caps line beside the name in the top bar
+    role: "Content Lead · B2B Marketing",
+    // WhatsApp number with country code, digits only, e.g. "919876543210"
+    whatsapp: "[WHATSAPP NUMBER]",
     headshot: null, // e.g. "assets/img/headshot.webp" (square, at least 800 x 800 px)
-    headshotPlaceholder: "[PHOTO: professional headshot, square, at least 800 x 800 px]"
+    headshotPlaceholder: "[PHOTO: professional headshot, square, at least 800 x 800 px]",
+    // The hero's sketch portrait (README: "The sketch portrait"); null shows a placeholder
+    sketch: null, // e.g. "assets/img/portrait-sketch.webp"
+    sketchPlaceholder: "[PHOTO: send a portrait to turn into the sketch]"
   },
 
   hero: {
-    eyebrow: "B2B Content Marketing · Strategy · SEO · Editorial Operations",
-    headline: "I build B2B content programs that get found, read and trusted.",
-    subline:
-      "Content Lead for three US-focused brands in IT staffing, healthcare staffing and tech-career education. I run the strategy, the SEO and the editorial engine, and I lead the team that ships 100+ blogs a year.",
-    primary: "See my work",
-    secondary: "Download resume",
-    note: "Based in Indore, India · Open to remote roles worldwide"
-  },
-
-  proof: {
-    stats: [
-      { value: "5.8M", label: "social post impressions in 2026, 7.5x the year before" },
-      { value: "380+", label: "blogs published across three brands since Feb 2024" },
-      { value: "+108%", label: "Cogent University organic search sessions, 2024 to 2025" },
-      { value: "1.77M", label: "peak monthly Google impressions on cogentinfo.com (Feb 2026)" },
-      { value: "+68%", label: "LinkedIn followers across three company pages" }
+    // The three big words, one per line; icon is the line drawing that slides in on hover
+    words: [
+      { text: "Content", icon: "pen" },
+      { text: "SEO", icon: "search" },
+      { text: "Automation", icon: "gear" }
     ],
-    footnote:
-      "Figures from GA4, Google Search Console and Hootsuite, measured Feb to Dec of each year. Social figures are organic, plus paid promotion for CWS Health."
+    intro: "I'm Jatin Singh. I build B2B content programs that get found, read and trusted.",
+    primary: "Let's work together",
+    note: "Open for freelance projects",
+    // Kept for the page description and the footer
+    eyebrow: "B2B Content Marketing · Strategy · SEO · Editorial Operations"
   },
 
   work: {
@@ -237,14 +239,15 @@ window.SITE = {
   ],
 
   services: {
-    title: "What I do",
+    title: "What I can do",
+    // icon: one of compass, search, calendar, pen, book, gear (line drawings in home.js)
     blocks: [
-      { title: "Content strategy", text: "Annual and monthly plans built on content pillars, tied to service lines and buyer stages." },
-      { title: "SEO content", text: "Keyword-led blogs, page copy and content refresh, plus internal linking and AI search visibility." },
-      { title: "Editorial operations", text: "Briefs, calendars, review workflows, freelancer management and publishing on Webflow and Wix." },
-      { title: "Thought leadership", text: "Ghostwritten articles and quotes for company leaders." },
-      { title: "Lead magnets and long-form", text: "E-books, case studies, guides and newsletters." },
-      { title: "AI-assisted workflows", text: "Practical tools and automations that save the team time." }
+      { title: "Content strategy", icon: "compass", text: "Annual and monthly plans built on content pillars, tied to service lines and buyer stages." },
+      { title: "SEO content", icon: "search", text: "Keyword-led blogs, page copy and content refresh, plus internal linking and AI search visibility." },
+      { title: "Editorial operations", icon: "calendar", text: "Briefs, calendars, review workflows, freelancer management and publishing on Webflow and Wix." },
+      { title: "Thought leadership", icon: "pen", text: "Ghostwritten articles and quotes for company leaders." },
+      { title: "Lead magnets and long-form", icon: "book", text: "E-books, case studies, guides and newsletters." },
+      { title: "AI-assisted workflows", icon: "gear", text: "Practical tools and automations that save the team time." }
     ],
     skills: [
       "B2B Content Strategy", "SEO Content and Content Refresh", "AI Search Visibility", "Editorial Planning",
@@ -256,6 +259,12 @@ window.SITE = {
 
   experience: {
     title: "Experience",
+    // The short strip on the home page: one line each. The full detail is in the resume.
+    strip: [
+      { company: "Cogent Infotech", role: "Content Lead", years: "Feb 2026 to present", line: "Lead content for three brands and manage 2 direct reports, 5 freelance writers and an outside social media agency." },
+      { company: "Cogent Infotech", role: "Content Writer", years: "Feb 2024 to Jan 2026", line: "Wrote the full Cogent University website: 24 core pages and 23 course pages." },
+      { company: "Prestige Institute of Management and Research", role: "MBA, Advertising and Public Relations", years: "2024", line: "Minor in Marketing, Indore." }
+    ],
     roles: [
       {
         title: "Content Lead",
@@ -372,12 +381,14 @@ window.SITE = {
   built: {
     title: "Things I've built",
     intro: "I use AI tools to build what the team needs, not just to write faster.",
+    // Each card: problem and result (shown as "problem → result"), tags, url (live link), caseUrl (case study or GitHub)
+    freelance: "Open for freelance projects. Tell me what you need.",
     items: [
-      { title: "Cost of Vacancy calculator", text: "An interactive calculator that shows hiring managers what an open role costs them each day.", url: null, image: null, placeholder: "[ADD LINK OR SCREENSHOT]" },
-      { title: "Marketing dashboard prototype", text: "Pulls GA4 and Search Console data into one view for leadership.", url: null, image: null, placeholder: "[ADD SCREENSHOT WITH NUMBERS BLURRED]" },
-      { title: "Cognitive training platform (prototype)", text: "Browser-based brain-training games for memory, attention, reaction speed, problem-solving and cognitive flexibility.", url: null, image: null, placeholder: "[ADD LINK]" },
+      { title: "Cost of Vacancy calculator", text: "An interactive calculator that shows hiring managers what an open role costs them each day.", problem: "Hiring managers can't see what an open role costs", result: "a calculator that shows the cost per day", tags: ["Calculator", "Hiring"], url: null, caseUrl: null, image: null, placeholder: "[ADD LINK OR SCREENSHOT]" },
+      { title: "Marketing dashboard prototype", text: "Pulls GA4 and Search Console data into one view for leadership.", problem: "GA4 and Search Console numbers live in two places", result: "one view for leadership", tags: ["GA4", "Search Console", "Reporting"], url: null, caseUrl: null, image: null, placeholder: "[ADD SCREENSHOT WITH NUMBERS BLURRED]" },
+      { title: "Cognitive training platform (prototype)", text: "Browser-based brain-training games for memory, attention, reaction speed, problem-solving and cognitive flexibility.", problem: "Brain training usually needs an app install", result: "browser games for memory, attention, reaction speed, problem-solving and cognitive flexibility", tags: ["Web app", "Games"], url: null, caseUrl: null, image: null, placeholder: "[ADD LINK]" },
       // Status still to confirm: prototype or in use, and time saved. Add it to the text once confirmed.
-      { title: "AI content workflow", text: "An n8n workflow that pulls source documents from Google Drive and drafts long-form articles with an AI model, for editor review.", url: null, image: null, flow: ["Google Drive", "n8n", "AI draft", "Editor review"] },
+      { title: "AI content workflow", text: "An n8n workflow that pulls source documents from Google Drive and drafts long-form articles with an AI model, for editor review.", problem: "Long-form drafts start from scattered source documents", result: "an n8n workflow that drafts from Google Drive for editor review", tags: ["n8n", "Google Drive", "AI"], url: null, caseUrl: null, image: null, flow: ["Google Drive", "n8n", "AI draft", "Editor review"] },
       { title: "Numpad Deck", text: "A Windows app that turns numpad keys into configurable shortcuts, built with Tauri, React and TypeScript.", url: null, image: null, show: false }
     ]
   },
@@ -415,6 +426,30 @@ window.SITE = {
 
   contact: {
     title: "Let's talk",
-    line: "I'm open to remote Content Marketing Manager and Content Lead roles. The fastest way to reach me is email."
+    line: "Three quick questions, and I'll message you on WhatsApp.",
+    // The one-question-at-a-time contact flow
+    steps: {
+      need: {
+        question: "What do you need?",
+        options: ["Website / landing page", "Automation / workflow", "Content & copy", "Product / UX help", "Full-time role", "Something else"],
+        other: "Something else",
+        otherLabel: "Tell me in a few words"
+      },
+      size: {
+        question: "How big is the project?",
+        options: ["Quick task (under a week)", "Small project (2–4 weeks)", "Ongoing / monthly", "Not sure yet"],
+        // Shown instead when the answer to step 1 is "Full-time role"
+        roleTrigger: "Full-time role",
+        roleQuestion: "What's the role?",
+        roleLabel: "Role title"
+      },
+      phone: {
+        question: "Your WhatsApp number, and I'll reach out.",
+        defaultCode: "+91"
+      }
+    },
+    send: "Send",
+    thanks: "Got it, I'll message you on WhatsApp within 24 hours.",
+    direct: "Or message me directly on WhatsApp"
   }
 };

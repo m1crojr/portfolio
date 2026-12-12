@@ -18,11 +18,13 @@ A static portfolio site for GitHub Pages: plain HTML, CSS and vanilla JavaScript
 ## The design
 
 - Built with the design-taste-frontend skill. Its kit (tokens, grid, buttons, nav, footer, motion) is copied to `assets/kit/`; leave those files as they are. Page-specific styles are in `assets/css/site.css`.
-- Palette: a sky ground `#CBE4F2`, a deeper sky `#BCDCEE` for panels, near-black ink `#0A0A0A`, slate `#44606E` for labels, and magenta `#B0298F` for the main button and the key numbers. One dark band (Things I've built) breaks up the page.
-- Type: Figtree, one variable font, self-hosted in `assets/fonts/`.
+- Palette: paper `#F3F0EA` ground, a darker paper `#E9E4DA` for panels, ink `#1A1A1A` for text and the main buttons, warm grey `#5C574F` for labels, and rust `#B5502F` as the one accent. One dark band (Things I've built) breaks up the page.
+- Type: Figtree at weight 700 with tight tracking for headings and body text, and JetBrains Mono in capitals for small labels (the role in the top bar, dates, tags, the form's step count). Both are self-hosted in `assets/fonts/` with their licences.
+- Hero: three words, "Content. SEO. Automation." On a mouse, hovering a word turns it rust and slides it right while its line icon fades in; on a touch screen the icons show in grey; with reduced motion only the colour changes. The words and icons are `hero.words` in content.js.
+- Hero portrait: a pen-and-ink sketch of your photo with its edges fading into the paper. Until it is in, the hero shows a placeholder. To make it: `python3 tools/make-sketch.py your-photo.jpg assets/img/sketch.webp` (needs `pip install pillow numpy`), then set `person.sketch` to `assets/img/sketch.webp`. The top bar's round avatar uses it too.
 - Charts: each case study draws its before-and-after numbers as bars from `compare` in content.js, so updating a number updates its bar.
-- Icons: the real marks of the tools (Simple Icons, plus two Lucide line icons) are in `assets/icons/`; credits are in `assets/icons/icons-credits.json`. Canva, ChatGPT and SenseHQ have no mark there and show their first letter on a dark tile.
-- The hero is a type-only statement because there is no photograph yet. Once the headshot is in, the About frame shows it.
+- Icons: the real marks of the tools (Simple Icons, plus two Lucide line icons) are in `assets/icons/`; credits are in `assets/icons/icons-credits.json`. Canva, ChatGPT and SenseHQ have no mark there and show their first letter on a dark tile. The hero and "What I can do" line icons are drawn inline in `assets/js/ui.js`.
+- Top bar: the local time in Indore updates every 30 seconds on wide screens.
 - Placeholders show with a red dashed outline so they are easy to spot.
 
 ## Updating content.js
@@ -66,16 +68,30 @@ Analytics: each page has a commented-out GA4 block in its `<head>`. To turn it o
 ### Files to add
 
 - `resume.pdf` in the root folder. The Resume buttons link to it and show a 404 page until it is there.
-- A headshot: square, at least 800 x 800 px, in `assets/img/`, set as `person.headshot`.
+- A portrait photo for the hero sketch: face and shoulders, plain background, at least 1000 px tall. Send it over and it can be converted, or run `tools/make-sketch.py` yourself (see The design).
+
+### The contact form and Google Sheets
+
+The footer asks three questions one at a time (what you need, how big, your WhatsApp number) and saves the answers as a row in a Google Sheet. No key is in the site's code: the sheet is reached through a Google Apps Script web app that can only add rows.
+
+1. Create a Google Sheet (any name).
+2. In the sheet, open Extensions > Apps Script, delete what is there, and paste in `tools/google-sheets-contact.gs`. Save.
+3. Click Deploy > New deployment. Choose type Web app. Set Execute as: Me, and Who has access: Anyone. Click Deploy and allow access when Google asks.
+4. Copy the web app URL (it ends in `/exec`) into `settings.sheetEndpoint` in `assets/js/content.js`, in quotes.
+5. Send yourself a test answer from the live site. A sheet tab called Contact appears with the answers.
+
+If you change the script later, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
+
+Until the URL is in, pressing Send shows "Sending isn't set up yet" and points to the WhatsApp link. The link "Or message me directly on WhatsApp" opens WhatsApp with the answers typed in; it needs `person.whatsapp`.
 
 ### Placeholders shown on the site (red dashed outline)
 
 | Where | Placeholder | Field in content.js |
 |---|---|---|
-| About | `[PHOTO: professional headshot ...]` | `person.headshot` |
+| Hero | `[PHOTO: send a portrait to turn into the sketch]` | `person.sketch` |
+| Contact | `[WHATSAPP NUMBER]`, with country code, e.g. `+91 98765 43210` | `person.whatsapp` |
 | Contact, footer | `[PERSONAL EMAIL]`, `[EMAIL]` | `person.email` |
 | Contact, footer | `[LINKEDIN URL]`, `[LINKEDIN]` | `person.linkedin` |
-| Experience, Education | `[UNIVERSITY]`, `[YEAR]` for the BJMC | `experience.education` |
 | Writing samples, writing page | `[ADD LINK]` for "Healing America" | `writing.groups`, CWS Health |
 | Writing page | `[ADD LINK]` for "The Lost Lessons of Old Medicine" | `writing.groups`, CWS Health |
 | Writing page | `[ADD LINK]` for "Harvest Now, Decrypt Later" | `writing.groups`, Cogent Infotech |
@@ -100,7 +116,7 @@ Analytics: each page has a commented-out GA4 block in its `<head>`. To turn it o
 
 ### Hidden optional items
 
-- Phone or WhatsApp: `person.phone.show`
+- A phone line in the footer: `person.phone.show` (WhatsApp is `person.whatsapp`, used by the contact form)
 - The personal line in About: `about.personal.show`
 - Numpad Deck: `show: false` in `built.items`
 - Testimonials: `settings.SHOW_TESTIMONIALS`
