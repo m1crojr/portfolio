@@ -57,7 +57,7 @@ main h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em;
 .hero__note { margin-top: var(--s-3); color: var(--muted); }
 .hero--split .hero__media { display: grid; place-items: center; background: none; }
 /* no frame: the sketch's edges fade into the paper */
-.hero__sketch { width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.hero__media > .hero__sketch { object-fit: contain; }
 .hero__ph { width: 100%; height: 100%; display: grid; place-items: center; padding: var(--s-6); text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
 
 /* ---------- selected work: each card's panel holds its own result as a small chart */

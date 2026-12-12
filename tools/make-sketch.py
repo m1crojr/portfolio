@@ -1,6 +1,6 @@
 """Turn a portrait photo into the hero's pen-and-ink crosshatch sketch.
 
-Usage:  python3 tools/make-sketch.py cutout.png assets/img/sketch.webp
+Usage:  python3 tools/make-sketch.py cutout.png assets/img/sketch.webp [width]
 Needs:  pip install pillow numpy
 
 Give it the person cut out on a transparent background (any background remover will do; the
@@ -8,7 +8,7 @@ hero's file was cut out with rembg, model u2net_human_seg), cropped to head and 
 Pencil lines come from a colour-dodge of the photo; up to three layers of hatching build the
 shadows, darker tones getting more layers; a light wash of the photo's own colour sits under the
 ink, and the edges fade to transparent so the picture melts into the paper. The result is a
-transparent WebP, 760 px wide, saved at falling quality until it is under 300 KB. Then set
+transparent WebP, 760 px wide unless a width is given, saved at falling quality until it is under 300 KB. Then set
 person.sketch in assets/js/content.js to the output path.
 """
 
@@ -24,10 +24,10 @@ MAX_BYTES = 300 * 1024
 HATCHES = [(40, 6, 0.74), (-50, 6, 0.52), (85, 5, 0.32)]
 
 
-def load(path):
+def load(path, width=WIDTH):
     """the photo on white, and its own transparency"""
     img = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
-    img = img.resize((WIDTH, round(img.height * WIDTH / img.width)), Image.LANCZOS)
+    img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
     white = Image.new("RGBA", img.size, (255, 255, 255, 255))
     white.alpha_composite(img)
     return white.convert("RGB"), img.getchannel("A")
@@ -102,9 +102,10 @@ def save(img, out):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         raise SystemExit(__doc__)
-    size = save(sketch(*load(sys.argv[1])), sys.argv[2])
+    width = int(sys.argv[3]) if len(sys.argv) == 4 else WIDTH
+    size = save(sketch(*load(sys.argv[1], width)), sys.argv[2])
     print(f"{sys.argv[2]}: {size // 1024} KB")
 
 
