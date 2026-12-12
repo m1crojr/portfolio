@@ -25,7 +25,7 @@
   /* the small avatar: the sketch, else the headshot, else the initials */
   function avatar() {
     const p = S.person;
-    const src = isSet(p.sketch) ? p.sketch : isSet(p.headshot) ? p.headshot : null;
+    const src = [p.avatar, p.headshot].find(isSet) || null;
     const initials = p.name.split(" ").map((w) => w[0]).join("");
     return src
       ? `<span class="brand__av"><img src="${ROOT}${esc(src)}" alt="" width="36" height="36"></span>`
