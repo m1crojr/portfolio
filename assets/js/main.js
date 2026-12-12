@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  const { S, doc, isSet, header, footer, home, testimonials, caseStudy, writingPage } = window.UI;
+  const { S, doc, isSet, header, footer, home, testimonials, caseStudy, writingPage, initContact } = window.UI;
 
   function personSchema() {
     const p = S.person;
@@ -36,8 +36,21 @@
     personSchema();
   }
 
+  /* the top bar's local time, e.g. "Indore · 14:32 IST" */
+  function clock() {
+    const el = document.querySelector("[data-clock]");
+    if (!el) return;
+    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
+    const tick = () => { el.textContent = `${S.person.city} · ${fmt.format(new Date())} IST`; };
+    tick();
+    setInterval(tick, 30000);
+  }
+
   fill(document.querySelector("header.nav"), header());
-  fill(document.querySelector("footer.closing"), footer());
+  const foot = document.querySelector("footer.closing");
+  fill(foot, footer());
+  if (foot) initContact(foot);
+  clock();
 
   const page = doc.dataset.page;
   const main = document.querySelector("main");
