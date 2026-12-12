@@ -28,12 +28,10 @@ window.SITE = {
     city: "Indore",
     // Small caps line beside the name in the top bar
     role: "Content Lead · B2B Marketing",
-    // WhatsApp number with country code, digits only, e.g. "919876543210"
-    whatsapp: "[WHATSAPP NUMBER]",
     headshot: null, // e.g. "assets/img/headshot.webp" (square, at least 800 x 800 px)
     headshotPlaceholder: "[PHOTO: professional headshot, square, at least 800 x 800 px]",
     // The hero's sketch portrait (README: "The sketch portrait"); null shows a placeholder
-    sketch: null, // e.g. "assets/img/portrait-sketch.webp"
+    sketch: "assets/img/sketch.webp",
     sketchPlaceholder: "[PHOTO: send a portrait to turn into the sketch]"
   },
 
@@ -426,7 +424,7 @@ window.SITE = {
 
   contact: {
     title: "Let's talk",
-    line: "Three quick questions, and I'll message you on WhatsApp.",
+    line: "Tell me a bit about what you need, and I'll get back to you.",
     // The one-question-at-a-time contact flow
     steps: {
       need: {
@@ -449,7 +447,6 @@ window.SITE = {
       }
     },
     send: "Send",
-    thanks: "Got it, I'll message you on WhatsApp within 24 hours.",
-    direct: "Or message me directly on WhatsApp"
+    thanks: "Got it, I'll message you on WhatsApp within 24 hours."
   }
 };

@@ -18,8 +18,7 @@ main h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em;
 
 /* ---------- top bar: avatar, name and role; the local time beside the button */
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); }
-.brand__av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--bg); font: 600 13px/1 var(--font-text); }
-.brand__av img { width: 100%; height: 100%; object-fit: cover; }
+.brand__av { width: 36px; height: 36px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--bg); font: 700 20px/1 var(--font-display); letter-spacing: -0.02em; }
 .brand__txt { display: grid; line-height: 1.15; }
 .brand__name { font-weight: 700; letter-spacing: -0.02em; }
 .brand__role { font-size: 10px; color: var(--muted); }
@@ -57,7 +56,7 @@ main h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em;
 .hero__note { margin-top: var(--s-3); color: var(--muted); }
 .hero--split .hero__media { display: grid; place-items: center; background: none; }
 /* no frame: the sketch's edges fade into the paper */
-.hero__sketch { width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.hero__media > .hero__sketch { object-fit: contain; }
 .hero__ph { width: 100%; height: 100%; display: grid; place-items: center; padding: var(--s-6); text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
 
 /* ---------- selected work: each card's panel holds its own result as a small chart */
@@ -183,7 +182,6 @@ main h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em;
 .cf .field__error { color: #a3341a; font-size: 14px; }
 .cf__step .btn-row { align-items: center; gap: var(--s-5); }
 .cf__back { justify-self: start; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
-.cf__direct { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 footer.closing { height: auto; min-height: 100vh; }
 

@@ -1,6 +1,6 @@
 /* The contact flow in the footer: one question at a time (what you need, how big, your WhatsApp
    number), a step count and a Back button. The answers go to a Google Sheet through an Apps Script
-   web app (settings.sheetEndpoint), and a WhatsApp link carries the same answers as a message.
+   web app (settings.sheetEndpoint).
    Copy and options live in content.js (contact.steps). */
 (function () {
   "use strict";
@@ -61,7 +61,6 @@
         </fieldset>
       </form>
       <div class="cf__done" data-cf-done hidden><p class="cf__q" tabindex="-1">${esc(C.thanks)}</p></div>
-      <p class="cf__direct" data-cf-direct></p>
     </div>`;
   }
 
@@ -82,7 +81,6 @@
       this.steps = [...box.querySelectorAll(".cf__step")];
       this.live = box.querySelector("[data-cf-live]");
       this.status = box.querySelector("[data-cf-status]");
-      this.direct = box.querySelector("[data-cf-direct]");
       this.answers = { need: "", other: "", size: "", role: "" };
       this.step = 1;
     }
@@ -105,35 +103,6 @@
         if (this.step < TOTAL) this.advance();
         else this.send();
       });
-      this.$("#cf-name").addEventListener("input", () => this.renderDirect());
-      this.renderDirect();
-    }
-
-    summary() {
-      const a = this.answers;
-      const need = this.isOther() && a.other ? `${a.need}: ${a.other}` : a.need;
-      const size = this.isRole() ? (a.role ? `Role: ${a.role}` : "") : a.size;
-      const name = this.$("#cf-name").value.trim();
-      return [need && `I need: ${need}`, size && `Size: ${size}`, name && `Name: ${name}`].filter(Boolean).join("\n");
-    }
-
-    renderDirect() {
-      const wa = S.person.whatsapp;
-      if (!isSet(wa)) {
-        const ph = document.createElement("span");
-        ph.className = "ph";
-        ph.textContent = wa;
-        this.direct.replaceChildren(`${C.direct}: `, ph);
-        return;
-      }
-      const text = this.summary() || `Hi ${S.person.name.split(" ")[0]},`;
-      const a = document.createElement("a");
-      a.className = "link";
-      a.href = `https://wa.me/${wa.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = C.direct;
-      this.direct.replaceChildren(a);
     }
 
     show(n) {
@@ -150,7 +119,6 @@
       const q = this.steps[n - 1].querySelector(".cf__q");
       this.live.textContent = `Step ${n} of ${TOTAL}: ${q.textContent}`;
       q.focus();
-      this.renderDirect();
     }
 
     setError(id, msg) {
@@ -196,7 +164,7 @@
       if (!this.setError("cf-num", checkNumber(code, number))) return;
       const end = S.settings.sheetEndpoint;
       if (!isSet(end)) {
-        this.status.textContent = "Sending isn't set up yet. Please use the WhatsApp link below.";
+        this.status.textContent = "Sending isn't set up yet. Please try again later.";
         return;
       }
       this.status.textContent = "Sending…";
@@ -204,7 +172,7 @@
         /* Apps Script answers without CORS headers, so the reply cannot be read; a network failure still throws */
         await fetch(end, { method: "POST", mode: "no-cors", body: this.payload(code, number) });
       } catch {
-        this.status.textContent = "That didn't send. Your answers are kept: try again, or use the WhatsApp link below.";
+        this.status.textContent = "That didn't send. Your answers are kept: please try again.";
         return;
       }
       this.done();

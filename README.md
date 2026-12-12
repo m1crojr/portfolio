@@ -21,7 +21,7 @@ A static portfolio site for GitHub Pages: plain HTML, CSS and vanilla JavaScript
 - Palette: paper `#F3F0EA` ground, a darker paper `#E9E4DA` for panels, ink `#1A1A1A` for text and the main buttons, warm grey `#5C574F` for labels, and rust `#B5502F` as the one accent. One dark band (Things I've built) breaks up the page.
 - Type: Figtree at weight 700 with tight tracking for headings and body text, and JetBrains Mono in capitals for small labels (the role in the top bar, dates, tags, the form's step count). Both are self-hosted in `assets/fonts/` with their licences.
 - Hero: three words, "Content. SEO. Automation." On a mouse, hovering a word turns it rust and slides it right while its line icon fades in; on a touch screen the icons show in grey; with reduced motion only the colour changes. The words and icons are `hero.words` in content.js.
-- Hero portrait: a pen-and-ink sketch of your photo with its edges fading into the paper. Until it is in, the hero shows a placeholder. To make it: `python3 tools/make-sketch.py your-photo.jpg assets/img/sketch.webp` (needs `pip install pillow numpy`), then set `person.sketch` to `assets/img/sketch.webp`. The top bar's round avatar uses it too.
+- Hero portrait: a pen-and-ink sketch of the Royal Takin Preserve photo, cropped to head and shoulders (`assets/img/sketch.webp`), its edges fading into the paper. The top bar's logo is the letter J, as in the favicon. To redo it from another photo: cut the person out onto a transparent background (the current one used rembg, model `u2net_human_seg`), crop to head and shoulders, then run `python3 tools/make-sketch.py cutout.png assets/img/sketch.webp` (an optional width can follow; the default is 760) (needs `pip install pillow numpy`).
 - Charts: each case study draws its before-and-after numbers as bars from `compare` in content.js, so updating a number updates its bar.
 - Icons: the real marks of the tools (Simple Icons, plus two Lucide line icons) are in `assets/icons/`; credits are in `assets/icons/icons-credits.json`. Canva, ChatGPT and SenseHQ have no mark there and show their first letter on a dark tile. The hero and "What I can do" line icons are drawn inline in `assets/js/ui.js`.
 - Top bar: the local time in Indore updates every 30 seconds on wide screens.
@@ -68,7 +68,6 @@ Analytics: each page has a commented-out GA4 block in its `<head>`. To turn it o
 ### Files to add
 
 - `resume.pdf` in the root folder. The Resume buttons link to it and show a 404 page until it is there.
-- A portrait photo for the hero sketch: face and shoulders, plain background, at least 1000 px tall. Send it over and it can be converted, or run `tools/make-sketch.py` yourself (see The design).
 
 ### The contact form and Google Sheets
 
@@ -82,14 +81,12 @@ The footer asks three questions one at a time (what you need, how big, your What
 
 If you change the script later, use Deploy > Manage deployments > Edit > New version, so the URL stays the same.
 
-Until the URL is in, pressing Send shows "Sending isn't set up yet" and points to the WhatsApp link. The link "Or message me directly on WhatsApp" opens WhatsApp with the answers typed in; it needs `person.whatsapp`.
+Until the URL is in, pressing Send shows "Sending isn't set up yet". Your own number is never shown on the site.
 
 ### Placeholders shown on the site (red dashed outline)
 
 | Where | Placeholder | Field in content.js |
 |---|---|---|
-| Hero | `[PHOTO: send a portrait to turn into the sketch]` | `person.sketch` |
-| Contact | `[WHATSAPP NUMBER]`, with country code, e.g. `+91 98765 43210` | `person.whatsapp` |
 | Contact, footer | `[PERSONAL EMAIL]`, `[EMAIL]` | `person.email` |
 | Contact, footer | `[LINKEDIN URL]`, `[LINKEDIN]` | `person.linkedin` |
 | Writing samples, writing page | `[ADD LINK]` for "Healing America" | `writing.groups`, CWS Health |
@@ -116,7 +113,7 @@ Until the URL is in, pressing Send shows "Sending isn't set up yet" and points t
 
 ### Hidden optional items
 
-- A phone line in the footer: `person.phone.show` (WhatsApp is `person.whatsapp`, used by the contact form)
+- A phone line in the footer: `person.phone.show`
 - The personal line in About: `about.personal.show`
 - Numpad Deck: `show: false` in `built.items`
 - Testimonials: `settings.SHOW_TESTIMONIALS`
