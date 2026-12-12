@@ -13,7 +13,7 @@ A static portfolio site for GitHub Pages: plain HTML, CSS and vanilla JavaScript
   - `home.js`: home page sections
   - `pages.js`: case studies and the writing list
   - `main.js`: mounts the page and runs the menu, the fade-ups and the form
-- Styles are all in `assets/css/style.css`. Colours and type follow the brief: navy `#0B1220`, gold `#D4A64A` for numbers, teal `#2EC4B6` for links and buttons, Poppins and Inter (self-hosted in `assets/fonts`).
+- Styles are all in `assets/css/style.css`. The look follows aanandmadhav.com, rebuilt from scratch: cream `#F5F1EA` ground, beige `#EFEAE0` cards, ink `#1A1816` text, rust `#A44224` for numbers and the last word of each heading, square black buttons. Type is Geist (body and headings), Geist Mono (labels) and Instrument Serif (article titles), self-hosted in `assets/fonts`. Placeholders show as blue dashed boxes so they are easy to spot.
 
 ## Updating content.js
 

@@ -2,33 +2,36 @@
 (function () {
   "use strict";
 
-  const { S, ROOT, esc, t, isSet, visible, caseUrl, pad, icon, label, extLink, mailto } = window.UI;
+  const { S, ROOT, esc, t, isSet, visible, caseUrl, icon, heading, extLink, intLink, mailto } = window.UI;
 
-  /* ---------- Home sections ---------- */
+  function secHead(title, meta, id) {
+    return `
+      <div class="sec-head reveal">
+        <h2${id ? ` id="${id}"` : ""}>${heading(title)}</h2>
+        ${meta ? `<p class="sec-head__meta">${meta}</p>` : ""}
+      </div>`;
+  }
 
   function hero() {
     const h = S.hero;
     const p = S.person;
-    const words = esc(h.headline).replace(/trusted\.$/, '<span class="hl">trusted.</span>');
+    const words = esc(h.headline).replace(/trusted\.$/, '<span class="accent">trusted.</span>');
     const photo = p.headshot
       ? `<div class="portrait__frame"><img src="${ROOT}${esc(p.headshot)}" alt="Portrait of ${esc(p.name)}" width="800" height="800" fetchpriority="high"></div>`
       : `<div class="portrait__frame ph-box">${esc(p.headshotPlaceholder)}</div>`;
     return `
       <div class="wrap">
         <div data-enter>
-          <p class="hero__eyebrow">${esc(h.eyebrow)}</p>
+          <p class="hero__eyebrow mono">${esc(h.eyebrow)}</p>
           <h1>${words}</h1>
           <p class="hero__sub">${esc(h.subline)}</p>
           <div class="btn-row">
-            <a class="btn btn--primary" href="#work">${esc(h.primary)} ${icon.down}</a>
-            <a class="btn btn--ghost" href="${ROOT}${S.settings.resume}">${esc(h.secondary)}</a>
+            <a class="btn btn--primary" href="#work">${esc(h.primary)} ${icon.arrow}</a>
+            <a class="link" href="${ROOT}${S.settings.resume}">${esc(h.secondary)} ${icon.out}</a>
           </div>
           <p class="hero__note"><span class="dot" aria-hidden="true"></span>${esc(h.note)}</p>
         </div>
-        <div class="portrait" data-enter>
-          ${photo}
-          <p class="portrait__tag"><strong>380+</strong><span>blogs shipped since Feb 2024</span></p>
-        </div>
+        <div class="portrait" data-enter>${photo}</div>
       </div>`;
   }
 
@@ -39,7 +42,7 @@
     return `
       <div class="wrap reveal">
         <h2 class="visually-hidden" id="proof-title">Results in numbers</h2>
-        <ul class="stats" aria-labelledby="proof-title">${tiles}</ul>
+        <ul class="stats" role="list">${tiles}</ul>
         <p class="footnote">${esc(S.proof.footnote)}</p>
       </div>`;
   }
@@ -50,42 +53,48 @@
     return m ? { big: m[1], small: m[2] } : { big: "", small: text };
   }
 
-  function caseCard(c, i) {
+  function featureCard(c) {
     const h = headlineParts(c.headline);
     return `
-      <a class="case-card reveal" href="${caseUrl(c)}">
-        <div class="case-card__top"><span class="case-card__idx">${pad(i + 1)}</span><span>${esc(c.facts[0].value)}</span></div>
-        <div class="case-card__body">
-          <h3>${esc(c.title)}</h3>
-          <p>${esc(c.card)}</p>
-        </div>
-        <div class="case-card__result">${h.big ? `<span class="case-card__num">${esc(h.big)}</span>` : ""}<span class="case-card__what">${t(h.small)}</span></div>
-        <div class="case-card__foot">
-          <span class="case-card__cta">Read the case study</span>
-          <span class="case-card__arrow" aria-hidden="true">${icon.arrow.replace('class="arr" ', "")}</span>
-        </div>
-      </a>`;
+      <article class="fcard reveal">
+        <div class="fcard__top"><h3>${esc(c.title)}</h3><span class="mono">${esc(c.facts[2].value)}</span></div>
+        <div class="fcard__stat"><span class="fcard__num">${esc(h.big)}</span><span class="fcard__what">${t(h.small)}</span></div>
+        <p class="fcard__text">${esc(c.card)}</p>
+        <a class="link" href="${caseUrl(c)}">Read the case study ${icon.out}</a>
+      </article>`;
+  }
+
+  function caseRow(c) {
+    const h = headlineParts(c.headline);
+    const num = h.big
+      ? `<span class="row__num">${esc(h.big)}</span><span class="row__what">${t(h.small)}</span>`
+      : `<span class="row__num row__num--text">${t(h.small)}</span><span class="row__what">${esc(c.card)}</span>`;
+    return `
+      <li class="row">
+        <h3><a href="${caseUrl(c)}">${esc(c.title)}</a></h3>
+        ${num}
+        <svg class="row__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" stroke="currentColor" stroke-width="1.4"/></svg>
+      </li>`;
   }
 
   function work() {
+    const [a, b, ...rest] = S.caseStudies;
     return `
       <div class="wrap">
-        <div class="section__head section__head--split reveal">
-          <div>${label("01", "Work")}<h2 class="h2" id="work-title">${esc(S.work.title)}</h2></div>
-          <p class="lead">${esc(S.work.intro)}</p>
-        </div>
-        <div class="cases">${S.caseStudies.map(caseCard).join("")}</div>
+        ${secHead(S.work.title, esc(S.work.intro), "work-title")}
+        <div class="feature-cards">${featureCard(a)}${featureCard(b)}</div>
+        <ul class="rows reveal" role="list">${rest.map(caseRow).join("")}</ul>
       </div>`;
   }
 
   function services() {
     const blocks = S.services.blocks
-      .map((b, i) => `<li class="service"><span class="service__num">${pad(i + 1)}</span><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></li>`)
+      .map((b) => `<li class="service"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></li>`)
       .join("");
     const tags = S.services.skills.map((s) => `<li class="tag">${esc(s)}</li>`).join("");
     return `
       <div class="wrap">
-        <div class="section__head reveal">${label("02", "Services")}<h2 class="h2">${esc(S.services.title)}</h2></div>
+        ${secHead(S.services.title, "")}
         <ul class="services reveal" role="list">${blocks}</ul>
         <h3 class="visually-hidden">Skills</h3>
         <ul class="tags reveal" role="list">${tags}</ul>
@@ -97,38 +106,36 @@
       return `<li class="promoted"><span class="promoted__pill">${icon.rise}${esc(r.promoted)}</span></li>`;
     }
     const brands = r.brands ? `<p class="role__brands">${esc(r.brands)}</p>` : "";
-    const points = r.points.map((p) => `<li>${t(p)}</li>`).join("");
     return `
       <li class="role reveal">
-        <div class="role__meta"><span class="role__dates">${esc(r.dates)}</span><span>${esc(r.place)}</span></div>
+        <div class="role__meta"><span class="role__dates">${esc(r.dates)}</span><span class="mono">${esc(r.place)}</span></div>
         <div>
           <h3>${esc(r.title)}</h3>
           <p class="role__company">${esc(r.company)}</p>
           ${brands}
-          <ul class="bullets">${points}</ul>
+          <ul class="bullets">${r.points.map((p) => `<li>${t(p)}</li>`).join("")}</ul>
         </div>
       </li>`;
   }
 
   function experience() {
     const E = S.experience;
-    const edu = E.education.map((e) => `<li>${t(e)}</li>`).join("");
     return `
       <div class="wrap">
-        <div class="section__head reveal">${label("03", "Experience")}<h2 class="h2">${esc(E.title)}</h2></div>
+        ${secHead(E.title, "<strong>Promoted in two years</strong> from Content Writer to Content Lead")}
         <ol class="timeline" role="list">${E.roles.map(role).join("")}</ol>
-        <div class="edu reveal"><h3>Education</h3><ul>${edu}</ul></div>
+        <div class="edu reveal"><h3>Education</h3><ul>${E.education.map((e) => `<li>${t(e)}</li>`).join("")}</ul></div>
       </div>`;
   }
 
   function readAction(item) {
-    return item.url ? extLink(item.url, "Read", "link post__link") : t(item.placeholder || "[ADD LINK]");
+    return item.url ? extLink(item.url, "Read the piece", "link post__link") : t(item.placeholder || "[ADD LINK]");
   }
 
   function postCard(item) {
     return `
       <li class="post reveal">
-        <p class="post__meta"><span class="post__brand">${esc(item.brand)}</span><span class="post__topic">${esc(item.topic)}</span></p>
+        <p class="post__meta"><span class="mono">${esc(item.brand)}</span><span class="mono">${esc(item.topic)}</span></p>
         <h3>${esc(item.title)}</h3>
         <p class="post__foot">${readAction(item)}</p>
       </li>`;
@@ -144,12 +151,11 @@
   function writing() {
     return `
       <div class="wrap">
-        <div class="section__head section__head--split reveal">
-          <div>${label("04", "Writing")}<h2 class="h2">${esc(S.writing.title)}</h2></div>
-          <p class="lead">${esc(S.writing.intro)}</p>
+        <div class="sec-head reveal">
+          <div><h2>${heading(S.writing.title)}</h2><p class="sec-head__meta">${esc(S.writing.intro)}</p></div>
+          ${intLink(`${ROOT}writing.html`, "See all writing")}
         </div>
         <ul class="writing-grid" role="list">${featuredPosts().map(postCard).join("")}</ul>
-        <p class="section__more"><a class="btn btn--ghost" href="${ROOT}writing.html">See all writing ${icon.arrow}</a></p>
       </div>`;
   }
 
@@ -158,43 +164,43 @@
     return `<ol class="flow" role="list" aria-label="Workflow: ${esc(steps.join(", then "))}">${nodes}</ol>`;
   }
 
-  function buildShot(b) {
-    if (b.flow) return `<div class="build__shot build__shot--flow">${flowDiagram(b.flow)}</div>`;
-    if (b.image) {
-      return `<div class="build__shot"><img src="${ROOT}${esc(b.image)}" alt="${esc(b.title)}" width="1280" height="720" loading="lazy"></div>`;
-    }
-    const ph = b.placeholder ? `<div class="ph-box">${esc(b.placeholder)}</div>` : "";
-    return `<div class="build__shot build__shot--framed"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>${ph}</div>`;
+  function labFeature(b) {
+    return `
+      <article class="lab__feature reveal">
+        <div class="lab__visual">${flowDiagram(b.flow)}</div>
+        <h3>${esc(b.title)}</h3>
+        <p>${esc(b.text)}</p>
+      </article>`;
   }
 
-  function buildCard(b) {
-    const link = b.url ? extLink(b.url, "Open the project") : "";
-    return `
-      <li class="build reveal">
-        ${buildShot(b)}
-        <div class="build__body"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>${link}</div>
-      </li>`;
+  function labItem(b) {
+    const shot = b.image ? `<div class="lab__shot"><img src="${ROOT}${esc(b.image)}" alt="${esc(b.title)}" width="1280" height="720" loading="lazy"></div>` : "";
+    const action = b.url ? extLink(b.url, "Open the project") : b.placeholder ? t(b.placeholder) : "";
+    return `<li class="lab__item">${shot}<h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>${action}</li>`;
   }
 
   function built() {
     const B = S.built;
+    const items = B.items.filter(visible);
+    const feature = items.find((b) => b.flow);
+    const others = items.filter((b) => b !== feature);
     return `
       <div class="wrap">
-        <div class="section__head section__head--split reveal">
-          <div>${label("05", "Projects")}<h2 class="h2">${esc(B.title)}</h2></div>
-          <p class="lead">${esc(B.intro)}</p>
+        ${secHead(B.title, esc(B.intro))}
+        <div class="lab">
+          ${feature ? labFeature(feature) : ""}
+          <ul class="lab__list reveal" role="list">${others.map(labItem).join("")}</ul>
         </div>
-        <ul class="built" role="list">${B.items.filter(visible).map(buildCard).join("")}</ul>
       </div>`;
   }
 
   function tools() {
     const groups = S.tools.groups
-      .map((g) => `<li class="tools__group"><h3>${esc(g.name)}</h3><ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></li>`)
+      .map((g) => `<li class="tools__group"><h3 class="mono">${esc(g.name)}</h3><ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></li>`)
       .join("");
     return `
       <div class="wrap">
-        <div class="section__head reveal">${label("06", "Toolkit")}<h2 class="h2">${esc(S.tools.title)}</h2></div>
+        ${secHead(S.tools.title, "")}
         <ul class="tools reveal" role="list">${groups}</ul>
       </div>`;
   }
@@ -205,12 +211,14 @@
     const photo = p.headshot
       ? `<div class="about__photo"><img src="${ROOT}${esc(p.headshot)}" alt="${esc(p.name)}" width="800" height="1000" loading="lazy"></div>`
       : `<div class="about__photo ph-box">${esc(p.headshotPlaceholder)}</div>`;
-    const paras = A.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("");
+    const [first, ...rest] = A.paragraphs;
     const personal = visible(A.personal) ? `<p>${t(A.personal.text)}</p>` : "";
     return `
       <div class="wrap">
-        <div class="section__head reveal">${label("07", "About")}<h2 class="h2">${esc(A.title)}</h2></div>
-        <div class="about reveal">${photo}<div class="about__text">${paras}${personal}</div></div>
+        ${secHead(A.title, "")}
+        <div class="about reveal">${photo}
+          <div class="about__text"><p class="about__lead">${esc(first)}</p>${rest.map((x) => `<p>${esc(x)}</p>`).join("")}${personal}</div>
+        </div>
       </div>`;
   }
 
@@ -219,11 +227,7 @@
     const quotes = T.items
       .map((q) => `<figure class="quote"><blockquote>${t(q.quote)}</blockquote><figcaption>${t(q.name)}, ${t(q.title)}, ${t(q.company)}</figcaption></figure>`)
       .join("");
-    return `
-      <div class="wrap">
-        <div class="section__head reveal">${label("", "Testimonials")}<h2 class="h2">${esc(T.title)}</h2></div>
-        <div class="quotes reveal">${quotes}</div>
-      </div>`;
+    return `<div class="wrap">${secHead(T.title, "")}<div class="quotes reveal">${quotes}</div></div>`;
   }
 
   function contactForm(endpoint) {
@@ -237,18 +241,11 @@
       </form>`;
   }
 
-  function contactList() {
+  function contactLinks() {
     const p = S.person;
-    const em = mailto() ? `<a href="${esc(mailto())}">${esc(p.email)}</a>` : t(p.email);
-    const li = isSet(p.linkedin) ? `<a href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn profile</a>` : t(p.linkedin);
-    const phone = visible(p.phone) ? `<li><span>Phone or WhatsApp</span>${t(p.phone.value)}</li>` : "";
-    return `
-      <ul class="contact__list">
-        <li><span>Email</span>${em}</li>
-        <li><span>LinkedIn</span>${li}</li>
-        ${phone}
-        <li><span>Resume</span><a href="${ROOT}${S.settings.resume}">resume.pdf</a></li>
-      </ul>`;
+    const li = isSet(p.linkedin) ? extLink(p.linkedin, "LinkedIn") : t(p.linkedin);
+    const phone = visible(p.phone) ? t(p.phone.value) : "";
+    return `<div class="contact__links">${li}${intLink(`${ROOT}${S.settings.resume}`, "Resume")}${phone}</div>`;
   }
 
   function contact() {
@@ -257,19 +254,24 @@
     const emailBtn = email
       ? `<a class="btn btn--primary" href="${esc(email)}">Email me ${icon.arrow}</a>`
       : `<span class="btn btn--primary" aria-disabled="true">Email me <span class="ph">[PERSONAL EMAIL]</span></span>`;
-    const form = S.settings.formEndpoint ? contactForm(S.settings.formEndpoint) : "";
+    const [first, ...rest] = C.title.split(" ");
     return `
       <div class="wrap">
         <div class="contact reveal">
-          ${label("08", "Contact")}
-          <h2>${esc(C.title)}</h2>
-          <p>${esc(C.line)}</p>
-          <div class="btn-row">${emailBtn}<a class="btn btn--ghost" href="${ROOT}${S.settings.resume}">Download resume</a></div>
-          ${form}
-          ${contactList()}
+          <h2>${esc(first)}<br><span class="accent">${esc(rest.join(" "))}.</span></h2>
+          <div class="contact__body">
+            <p>${esc(C.line)}</p>
+            <div class="btn-row">${emailBtn}</div>
+            ${S.settings.formEndpoint ? contactForm(S.settings.formEndpoint) : ""}
+            ${contactLinks()}
+          </div>
         </div>
       </div>`;
   }
 
-  Object.assign(window.UI, { home: { hero, proof, work, services, experience, writing, built, tools, about, contact }, testimonials, readAction });
+  Object.assign(window.UI, {
+    home: { hero, proof, work, services, experience, writing, built, tools, about, contact },
+    testimonials,
+    readAction
+  });
 })();

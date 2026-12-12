@@ -59,14 +59,14 @@
     links.forEach((a) => { const s = document.querySelector(a.getAttribute("href")); if (s) io.observe(s); });
   }
 
-  function cardGlow() {
-    document.querySelectorAll(".case-card").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-      });
-    });
+  /* Local time in Indore, shown in the header. */
+  function clock() {
+    const el = document.querySelector("[data-clock]");
+    if (!el) return;
+    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+    const tick = () => { el.textContent = `Indore · ${fmt.format(new Date())} IST`; };
+    tick();
+    setInterval(tick, 30000);
   }
 
   function formSend() {
@@ -129,6 +129,6 @@
   scrolled();
   reveal();
   activeSection();
-  cardGlow();
+  clock();
   formSend();
 })();

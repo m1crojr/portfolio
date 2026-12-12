@@ -1,4 +1,4 @@
-/* Shared helpers for main.js: escaping, placeholders, icons, small markup pieces. */
+/* Shared helpers for the page scripts: escaping, placeholders, icons, small markup pieces. */
 (function () {
   "use strict";
 
@@ -28,13 +28,20 @@
     rise: '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10 5h4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
-  const label = (num, text) =>
-    `<div class="label">${num ? `<span class="label__num">${num}</span>` : ""}${esc(text)}</div>`;
+  /* "Selected work" -> "Selected <span class=accent>work.</span>"; a one-word title stays plain. */
+  const heading = (text) => {
+    const words = String(text).split(" ");
+    if (words.length < 2) return esc(text);
+    const last = words.pop();
+    return `${esc(words.join(" "))} <span class="accent">${esc(last)}.</span>`;
+  };
+
+  const intLink = (href, text) => `<a class="link" href="${esc(href)}">${esc(text)} ${icon.out}</a>`;
 
   const extLink = (url, text, cls = "link") =>
     `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)} ${icon.out}</a>`;
 
   const mailto = () => (isSet(S.person.email) ? `mailto:${S.person.email}` : null);
 
-  window.UI = { S, doc, ROOT, PH, esc, t, isSet, visible, caseUrl, pad, icon, label, extLink, mailto };
+  window.UI = { S, doc, ROOT, PH, esc, t, isSet, visible, caseUrl, pad, icon, heading, extLink, intLink, mailto };
 })();
