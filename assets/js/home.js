@@ -180,11 +180,11 @@
       : ic.brand
         ? `<span class="flow__ic"><img src="assets/icons/${ic.src}" alt="" width="32" height="32" loading="lazy"></span>`
         : `<span class="flow__ic flow__ic--glyph"><img src="assets/icons/${ic.src}" alt="" width="28" height="28" loading="lazy"></span>`;
-    return `<li class="flow__step">${mark}<span class="flow__label">${esc(label)}</span></li>`;
+    return `<div class="flow__step">${mark}<span class="flow__label">${esc(label)}</span></div>`;
   }
 
   function flowChart(item) {
-    return `<ol class="flow" role="img" aria-label="${esc(item.text)}">${item.flow.map(flowStep).join("")}</ol>`;
+    return `<div class="flow" role="img" aria-label="${esc(`Workflow: ${item.flow.join(", then ")}`)}">${item.flow.map(flowStep).join("")}</div>`;
   }
 
   function thumb(i) {
