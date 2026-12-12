@@ -1,29 +1,42 @@
 <!DOCTYPE html>
-<html lang="en" data-page="404">
+<html lang="en" data-type="service" data-radius="soft" data-buttons="block" data-motion data-page="404">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Page not found | Jatin Singh</title>
-  <meta name="description" content="This page does not exist. Go back to Jatin Singh's portfolio of B2B content marketing work.">
-  <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#F5F1EA">
-  <!-- GitHub Pages serves this file at any missing path, so links are absolute from the site root.
-       For a site at https://USERNAME.github.io/ change "/portfolio/" to "/". -->
-  <base href="/portfolio/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found: Jatin Singh, B2B content marketing</title>
+<meta name="description" content="This page does not exist. Go back to Jatin Singh's portfolio of B2B content marketing work.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#cbe4f2">
+<!-- GitHub Pages serves this file at any missing path, so links are absolute from the site root.
+     For a site at https://USERNAME.github.io/ change "/portfolio/" to "/". -->
+<base href="/portfolio/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/kit/system.css">
+<link rel="stylesheet" href="assets/kit/motion/motion.css">
+<style>
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("assets/fonts/figtree-latin-wght-normal.woff2") format("woff2"); }
+:root {
+  --p-bg: #cbe4f2; --p-surface: #bcdcee; --p-ink: #0a0a0a; --p-muted: #44606e;
+  --p-accent: #b0298f; --p-accent-ink: #ffffff; --p-action: #b0298f; --p-action-ink: #ffffff;
+  --font-display: "Figtree", system-ui, sans-serif; --font-text: "Figtree", system-ui, sans-serif;
+  --display-weight: 400; --display-tracking: -0.025em; --display-tracking-xl: -0.035em;
+}
+</style>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-  <main id="top">
-    <div class="wrap nf">
-      <p class="nf__code" aria-hidden="true">404</p>
-      <h1>This page does not exist.</h1>
-      <p>The link may be old or mistyped. The work, the writing and the contact details are all on the home page.</p>
-      <div class="btn-row">
-        <a class="btn btn--primary" href="index.html">Go to the home page</a>
-        <a class="btn btn--ghost" href="writing.html">See all writing</a>
-      </div>
+<header class="nav"><div class="wrap nav__bar"><a class="nav__logo" href="index.html">Jatin Singh</a></div></header>
+<main id="top">
+  <div class="wrap nf">
+    <p class="nf__code" aria-hidden="true">404</p>
+    <h1>This page does not exist</h1>
+    <p>The link may be old or mistyped. The work, the writing and the contact details are all on the home page.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="index.html">Go to the home page</a>
+      <a class="btn btn--secondary" href="writing.html">See all writing</a>
     </div>
-  </main>
+  </div>
+</main>
+<script type="module" src="assets/kit/motion/motion.js"></script>
 </body>
 </html>

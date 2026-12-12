@@ -51,7 +51,9 @@ window.SITE = {
 
   work: {
     title: "Selected work",
-    intro: "Five programs I've led or built, with the results."
+    intro: "Five programs I've led or built, with the results.",
+    // Heading over the last three case studies on the home page
+    moreTitle: "More case studies"
   },
 
   caseStudies: [
@@ -269,6 +271,13 @@ window.SITE = {
           "Built a refresh program for 670+ legacy blogs, with priority tiers by traffic and lead value.",
           "Run two monthly newsletters and plan the yearly content calendar across seven service lines.",
           "Grew social reach to 5.8M post impressions in 2026, 7.5x 2025."
+        ],
+        // The role's numbers, drawn as a panel beside its bullets (same wording as the bullets above)
+        figures: [
+          { value: "3", label: "brands led" },
+          { value: "114", label: "blogs published, Feb to Dec 2026" },
+          { value: "670+", label: "legacy blogs in the refresh program" },
+          { value: "5.8M", label: "post impressions in 2026" }
         ]
       },
       {
@@ -285,6 +294,10 @@ window.SITE = {
           "Wrote SEO blogs, e-books, case studies, email campaigns, brochures and pitch decks.",
           "Proposed a monthly lead magnet program bringing marketing, sales and delivery together.",
           "Took on freelancer coordination, Webflow and Wix publishing, and internal linking, which led to promotion to Content Lead."
+        ],
+        figures: [
+          { value: "24", label: "core pages on the Cogent University website" },
+          { value: "23", label: "course pages" }
         ]
       }
     ],
