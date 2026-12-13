@@ -14,7 +14,7 @@ window.SITE = {
     SHOW_TESTIMONIALS: false,
     // The contact flow sends its answers to your Google Sheet through a Google Apps Script web app.
     // Paste the web app's URL here (README: "Contact form to Google Sheets"). null: Send offers WhatsApp instead.
-    sheetEndpoint: null, // e.g. "https://script.google.com/macros/s/xxxx/exec"
+    sheetEndpoint: "https://script.google.com/macros/s/AKfycby7_RA2XYzU6l85dyCbFJoVo5xt0p4s9S0FXoy1Nrmn0ChC42oNMKzcEELO6V-memJhKQ/exec",
     resume: "resume.pdf"
   },
 
