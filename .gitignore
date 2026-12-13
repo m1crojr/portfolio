@@ -1,0 +1,7 @@
+# Local tooling, not part of the site
+.claude/
+.aislop/
+.taste-skill/
+.ruff_cache/
+tools/
+node_modules/
